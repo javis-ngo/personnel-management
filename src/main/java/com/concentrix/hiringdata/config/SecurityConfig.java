@@ -1,22 +1,17 @@
 package com.concentrix.hiringdata.config;
 
-import com.nimbusds.jose.JWSAlgorithm;
-import com.nimbusds.jose.JWSHeader;
-import jakarta.servlet.Filter;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpHeaders;
-import org.springframework.retry.annotation.EnableRetry;
-import org.springframework.scheduling.annotation.EnableAsync;
-import org.springframework.scheduling.annotation.EnableScheduling;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
 import org.springframework.security.oauth2.server.resource.authentication.JwtGrantedAuthoritiesConverter;
 import org.springframework.security.web.SecurityFilterChain;
@@ -27,21 +22,14 @@ import java.util.Arrays;
 @Configuration
 @EnableWebSecurity
 @EnableMethodSecurity
-@EnableAsync
-@EnableRetry
-@EnableScheduling
 @Slf4j
 public class SecurityConfig {
 
     private static final String[] PUBLIC_ENDPOINTS = {
-            "/auth/login",
+            "/",
             "/web/login",
             "/web/",
-            "/swagger-ui/**",
-            "/v3/api-docs/**",
-            "/swagger-ui.html",
-            "/webjars/**",
-            "/swagger-resources/**",
+            "/auth/**",
             "/css/**",
             "/js/**",
             "/images/**",
@@ -56,7 +44,7 @@ public class SecurityConfig {
 
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity httpSecurity) throws Exception {
-        httpSecurity.authorizeHttpRequests(request -> request
+        httpSecurity.authorizeHttpRequests(auth -> auth
                 // Allow all HTTP methods for public endpoints
                 .requestMatchers(PUBLIC_ENDPOINTS).permitAll()
                 // All other endpoints require authentication
@@ -83,7 +71,6 @@ public class SecurityConfig {
                 .authenticationEntryPoint(new JwtAuthenticationEntryPoint()))
                 .csrf(AbstractHttpConfigurer::disable);
 
-        // Thêm filter lấy token từ cookie trước filter xác thực JWT
         httpSecurity.addFilterBefore(jwtTokenCookieFilter(), UsernamePasswordAuthenticationFilter.class);
 
         return httpSecurity.build();
@@ -91,35 +78,33 @@ public class SecurityConfig {
 
     @Bean
     public JwtAuthenticationConverter jwtAuthenticationConverter() {
-        JwtGrantedAuthoritiesConverter grantedAuthoritiesConverter = new JwtGrantedAuthoritiesConverter();
-        grantedAuthoritiesConverter.setAuthorityPrefix(""); // Do not add "ROLE_" prefix again
-        grantedAuthoritiesConverter.setAuthoritiesClaimName("role"); // Use the correct claim name
+        JwtGrantedAuthoritiesConverter authoritiesConverter = new JwtGrantedAuthoritiesConverter();
+        authoritiesConverter.setAuthorityPrefix("");
+        authoritiesConverter.setAuthoritiesClaimName("role");
 
-        JwtAuthenticationConverter jwtAuthenticationConverter = new JwtAuthenticationConverter();
-        jwtAuthenticationConverter.setJwtGrantedAuthoritiesConverter(grantedAuthoritiesConverter);
-        return jwtAuthenticationConverter;
-    }
-
-    private static boolean publicEndpoint(HttpServletRequest request) {
-        String path = request.getServletPath();
-        return Arrays.stream(PUBLIC_ENDPOINTS)
-                .anyMatch(pattern -> pattern.endsWith("/**") ? path.startsWith(pattern.replace("/**", ""))
-                        : path.equals(pattern));
+        JwtAuthenticationConverter converter = new JwtAuthenticationConverter();
+        converter.setJwtGrantedAuthoritiesConverter(authoritiesConverter);
+        return converter;
     }
 
     @Bean
-    PasswordEncoder passwordEncoder() {
-        // Mã hóa mật khẩu với độ mạnh 10
+    public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder(10);
     }
 
     @Bean
-    public Filter jwtTokenCookieFilter() {
+    public JwtTokenCookieFilter jwtTokenCookieFilter() {
         return new JwtTokenCookieFilter();
     }
 
-    @Bean
-    JWSHeader jwsHeader() {
-        return new JWSHeader(JWSAlgorithm.HS512);
+    private boolean publicEndpoint(HttpServletRequest request) {
+        String uri = request.getRequestURI();
+        return Arrays.stream(PUBLIC_ENDPOINTS)
+                .anyMatch(pattern -> {
+                    if (pattern.endsWith("/**")) {
+                        return uri.startsWith(pattern.substring(0, pattern.length() - 3));
+                    }
+                    return uri.equals(pattern);
+                });
     }
 }

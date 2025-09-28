@@ -6,7 +6,7 @@ import com.concentrix.hiringdata.dto.response.LoginResponse;
 import com.concentrix.hiringdata.dto.response.RefreshResponse;
 import com.concentrix.hiringdata.exception.CustomException;
 import com.concentrix.hiringdata.exception.ErrorCode;
-import com.concentrix.hiringdata.model.Account;
+import com.concentrix.hiringdata.entity.Account;
 import com.concentrix.hiringdata.repository.AccountRepository;
 import com.nimbusds.jose.JOSEException;
 import com.nimbusds.jose.JWSAlgorithm;
@@ -75,7 +75,7 @@ class AuthenticationServiceImplTest {
     @DisplayName("login() success sets cookie and returns bearer access token")
     void login_success() {
         Account account = Account.builder()
-                .eid("E001")
+                .accountId(1L)
                 .email("user@example.com")
                 .password("encoded")
                 .build();
@@ -97,7 +97,7 @@ class AuthenticationServiceImplTest {
     @Test
     @DisplayName("login() throws when password incorrect")
     void login_passwordIncorrect() {
-        Account account = Account.builder().eid("E001").email("user@example.com").password("encoded").build();
+        Account account = Account.builder().accountId(1L).email("user@example.com").password("encoded").build();
         when(accountRepository.findByEmail("user@example.com")).thenReturn(Optional.of(account));
         when(passwordEncoder.matches("raw", "encoded")).thenReturn(false);
 
@@ -146,11 +146,11 @@ class AuthenticationServiceImplTest {
     @Test
     @DisplayName("refreshToken() success returns new access token and sets cookie")
     void refreshToken_success() throws Exception {
-        String refresh = generateRefreshToken("E001");
+        String refresh = generateRefreshToken(String.valueOf(1L));
         when(httpServletRequest.getCookies()).thenReturn(new Cookie[]{new Cookie("refresh_token", refresh)});
 
-        Account account = Account.builder().eid("E001").password("encoded").build();
-        when(accountRepository.findById("E001")).thenReturn(Optional.of(account));
+        Account account = Account.builder().accountId(1L).password("encoded").build();
+        when(accountRepository.findById(1L)).thenReturn(Optional.of(account));
 
         RefreshResponse response = authenticationService.refreshToken(httpServletRequest, httpServletResponse);
 
@@ -171,7 +171,7 @@ class AuthenticationServiceImplTest {
     @Test
     @DisplayName("refreshToken() throws when token expired")
     void refreshToken_expired() throws Exception {
-        String expired = generateExpiredToken("E001");
+        String expired = generateExpiredToken(String.valueOf(1L));
         when(httpServletRequest.getCookies()).thenReturn(new Cookie[]{new Cookie("refresh_token", expired)});
 
         assertThatThrownBy(() -> authenticationService.refreshToken(httpServletRequest, httpServletResponse))
@@ -182,9 +182,9 @@ class AuthenticationServiceImplTest {
     @Test
     @DisplayName("changePassword() success saves encoded password")
     void changePassword_success() {
-        setAuthentication("E001");
-        Account account = Account.builder().eid("E001").password("old-encoded").build();
-        when(accountRepository.findById("E001")).thenReturn(Optional.of(account));
+        setAuthentication(String.valueOf(1L));
+        Account account = Account.builder().accountId(1L).password("old-encoded").build();
+        when(accountRepository.findById(1L)).thenReturn(Optional.of(account));
         when(passwordEncoder.matches("old-raw", "old-encoded")).thenReturn(true);
         when(passwordEncoder.encode("new-raw")).thenReturn("new-encoded");
 
@@ -201,9 +201,9 @@ class AuthenticationServiceImplTest {
     @Test
     @DisplayName("changePassword() throws when confirm mismatch")
     void changePassword_confirmMismatch() {
-        setAuthentication("E001");
-        Account account = Account.builder().eid("E001").password("old-encoded").build();
-        when(accountRepository.findById("E001")).thenReturn(Optional.of(account));
+        setAuthentication(String.valueOf(1L));
+        Account account = Account.builder().accountId(1L).password("old-encoded").build();
+        when(accountRepository.findById(1L)).thenReturn(Optional.of(account));
 
         ChangePasswordRequest req = new ChangePasswordRequest();
         req.setCurrentPassword("old-raw");
@@ -218,9 +218,9 @@ class AuthenticationServiceImplTest {
     @Test
     @DisplayName("changePassword() throws when current password incorrect")
     void changePassword_currentIncorrect() {
-        setAuthentication("E001");
-        Account account = Account.builder().eid("E001").password("old-encoded").build();
-        when(accountRepository.findById("E001")).thenReturn(Optional.of(account));
+        setAuthentication(String.valueOf(1L));
+        Account account = Account.builder().accountId(1L).password("old-encoded").build();
+        when(accountRepository.findById(1L)).thenReturn(Optional.of(account));
         when(passwordEncoder.matches("old-raw", "old-encoded")).thenReturn(false);
 
         ChangePasswordRequest req = new ChangePasswordRequest();

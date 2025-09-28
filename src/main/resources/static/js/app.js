@@ -6,6 +6,7 @@ document.addEventListener('DOMContentLoaded', function() {
     initializeAlerts();
     initializeTooltips();
     initializeAnimations();
+    initializeLoginForm();
 });
 
 // Password toggle functionality
@@ -50,6 +51,75 @@ function initializeAnimations() {
     animatedElements.forEach(element => {
         element.classList.add('fade-in-up');
     });
+}
+
+// Initialize login form
+function initializeLoginForm() {
+    const loginForm = document.getElementById('loginForm');
+    const emailField = document.getElementById('email');
+    const passwordField = document.getElementById('password');
+    
+    if (loginForm) {
+        // Form validation on submit
+        loginForm.addEventListener('submit', function(e) {
+            let isValid = true;
+            
+            // Clear previous errors
+            FormValidation.clearFieldError(emailField);
+            FormValidation.clearFieldError(passwordField);
+            
+            // Validate email
+            if (!emailField.value.trim()) {
+                FormValidation.showFieldError(emailField, 'Vui lòng nhập email!');
+                isValid = false;
+            } else if (!FormValidation.isValidEmail(emailField.value)) {
+                FormValidation.showFieldError(emailField, 'Vui lòng nhập email hợp lệ!');
+                isValid = false;
+            }
+            
+            // Validate password
+            if (!passwordField.value.trim()) {
+                FormValidation.showFieldError(passwordField, 'Vui lòng nhập mật khẩu!');
+                isValid = false;
+            }
+            
+            if (!isValid) {
+                e.preventDefault();
+                return false;
+            }
+            
+            // Show loading state
+            const submitBtn = loginForm.querySelector('button[type="submit"]');
+            const originalText = submitBtn.innerHTML;
+            Utils.showLoading(submitBtn);
+            
+            // Reset loading state after form submission
+            setTimeout(() => {
+                Utils.hideLoading(submitBtn, originalText);
+            }, 2000);
+        });
+        
+        // Real-time validation
+        if (emailField) {
+            emailField.addEventListener('blur', function() {
+                if (this.value.trim() && !FormValidation.isValidEmail(this.value)) {
+                    FormValidation.showFieldError(this, 'Vui lòng nhập email hợp lệ!');
+                } else {
+                    FormValidation.clearFieldError(this);
+                }
+            });
+        }
+        
+        if (passwordField) {
+            passwordField.addEventListener('blur', function() {
+                if (!this.value.trim()) {
+                    FormValidation.showFieldError(this, 'Vui lòng nhập mật khẩu!');
+                } else {
+                    FormValidation.clearFieldError(this);
+                }
+            });
+        }
+    }
 }
 
 // Utility functions

@@ -1,47 +1,32 @@
 package com.concentrix.hiringdata.config;
 
-import com.concentrix.hiringdata.dto.common.ErrorResponse;
-import com.concentrix.hiringdata.exception.ErrorCode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.SerializationFeature;
-import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
+import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.http.MediaType;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.web.AuthenticationEntryPoint;
+import org.springframework.stereotype.Component;
 
 import java.io.IOException;
 
+@Component
 @Slf4j
-@RequiredArgsConstructor
 public class JwtAuthenticationEntryPoint implements AuthenticationEntryPoint {
 
-        // Xử lí các yêu cầu không có token hoặc không hợp lệ
-        @Override
-        public void commence(
-                        HttpServletRequest request, HttpServletResponse response, AuthenticationException authException)
-                        throws IOException {
-                ErrorCode errorCode = ErrorCode.UNAUTHENTICATED;
+    @Override
+    public void commence(HttpServletRequest request, HttpServletResponse response,
+                         AuthenticationException authException) throws IOException, ServletException {
+        
+        log.warn("[SECURITY][AUTH] Unauthorized access attempt to: {} from IP: {}", 
+                request.getRequestURI(), request.getRemoteAddr());
 
-                log.warn("[SECURITY][UNAUTHORIZED] [{}] {} tried to access URI: {}. Reason: {}",
-                                request.getMethod(), request.getRemoteAddr(), request.getRequestURI(),
-                                authException.getMessage());
-                response.setStatus(errorCode.getStatus().value());
-                response.setContentType(MediaType.APPLICATION_JSON_VALUE);
-
-                ErrorResponse errorResponse = ErrorResponse.of(
-                                String.valueOf(errorCode.getCode()),
-                                errorCode.getStatus(),
-                                errorCode.getMessageTemplate(),
-                                null);
-
-                ObjectMapper objectMapper = new ObjectMapper();
-                objectMapper.registerModule(new JavaTimeModule()); // Đăng ký module JavaTimeModule
-                objectMapper.disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS); // Tùy chọn không dùng timestamps
-                response.getWriter().write(objectMapper.writeValueAsString(errorResponse));
-                response.flushBuffer();
+        if (request.getRequestURI().startsWith("/web/")) {
+            response.sendRedirect("/web/login");
+        } else {
+            response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+            response.setContentType("application/json");
+            response.getWriter().write("{\"error\":\"Unauthorized\",\"message\":\"Access token is required\"}");
         }
+    }
 }

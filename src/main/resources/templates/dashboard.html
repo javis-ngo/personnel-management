@@ -3,20 +3,18 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dashboard - Hiring Data Management</title>
+    <title th:text="${pageTitle} ?: 'Dashboard - Hiring Data Management'">Dashboard - Hiring Data Management</title>
     
     <!-- Bootstrap CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <!-- Font Awesome -->
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
-    <!-- Chart.js -->
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <!-- Custom CSS -->
     <link th:href="@{/css/style.css}" rel="stylesheet">
 </head>
 <body>
     <!-- Navigation -->
-    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+    <nav th:fragment="navigation" class="navbar navbar-expand-lg navbar-dark bg-primary">
         <div class="container">
             <a class="navbar-brand" href="/web/dashboard">
                 <i class="fas fa-users me-2"></i>Hiring Data Management
@@ -65,151 +63,84 @@
 
     <!-- Main Content -->
     <main class="container-fluid py-4">
-        <!-- Alert Messages -->
-        <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show" role="alert">
-            <i class="fas fa-check-circle me-2"></i>
-            <span th:text="${successMessage}"></span>
-            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-        </div>
-        
-        <div th:if="${errorMessage}" class="alert alert-danger alert-dismissible fade show" role="alert">
-            <i class="fas fa-exclamation-circle me-2"></i>
-            <span th:text="${errorMessage}"></span>
-            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-        </div>
-
-        <!-- Page Header -->
+        <!-- Welcome Section -->
         <div class="row mb-4">
             <div class="col-12">
-                <h1 class="h3 mb-0">
-                    <i class="fas fa-tachometer-alt me-2"></i>Dashboard
-                </h1>
-                <p class="text-muted">Tổng quan về hệ thống quản lý tuyển dụng</p>
+                <div class="card border-0 shadow-sm">
+                    <div class="card-body">
+                        <h1 class="card-title text-primary">
+                            <i class="fas fa-tachometer-alt me-2"></i>
+                            Dashboard
+                        </h1>
+                        <p class="card-text text-muted">
+                            Chào mừng bạn đến với hệ thống quản lý dữ liệu tuyển dụng Concentrix
+                        </p>
+                    </div>
+                </div>
             </div>
         </div>
 
         <!-- Statistics Cards -->
         <div class="row mb-4">
-            <div class="col-xl-3 col-md-6 mb-4">
-                <div class="card border-left-primary shadow h-100 py-2">
+            <div class="col-md-3 mb-3">
+                <div class="card bg-primary text-white h-100">
                     <div class="card-body">
-                        <div class="row no-gutters align-items-center">
-                            <div class="col mr-2">
-                                <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">
-                                    Tổng ứng viên
-                                </div>
-                                <div class="h5 mb-0 font-weight-bold text-gray-800">1,234</div>
+                        <div class="d-flex justify-content-between">
+                            <div>
+                                <h6 class="card-title">Tổng ứng viên</h6>
+                                <h3 class="mb-0">1,234</h3>
                             </div>
-                            <div class="col-auto">
-                                <i class="fas fa-users fa-2x text-gray-300"></i>
+                            <div class="align-self-center">
+                                <i class="fas fa-users fa-2x opacity-75"></i>
                             </div>
                         </div>
                     </div>
                 </div>
             </div>
-
-            <div class="col-xl-3 col-md-6 mb-4">
-                <div class="card border-left-success shadow h-100 py-2">
+            
+            <div class="col-md-3 mb-3">
+                <div class="card bg-success text-white h-100">
                     <div class="card-body">
-                        <div class="row no-gutters align-items-center">
-                            <div class="col mr-2">
-                                <div class="text-xs font-weight-bold text-success text-uppercase mb-1">
-                                    Vị trí đang tuyển
-                                </div>
-                                <div class="h5 mb-0 font-weight-bold text-gray-800">45</div>
+                        <div class="d-flex justify-content-between">
+                            <div>
+                                <h6 class="card-title">Vị trí mở</h6>
+                                <h3 class="mb-0">45</h3>
                             </div>
-                            <div class="col-auto">
-                                <i class="fas fa-briefcase fa-2x text-gray-300"></i>
+                            <div class="align-self-center">
+                                <i class="fas fa-briefcase fa-2x opacity-75"></i>
                             </div>
                         </div>
                     </div>
                 </div>
             </div>
-
-            <div class="col-xl-3 col-md-6 mb-4">
-                <div class="card border-left-info shadow h-100 py-2">
+            
+            <div class="col-md-3 mb-3">
+                <div class="card bg-warning text-white h-100">
                     <div class="card-body">
-                        <div class="row no-gutters align-items-center">
-                            <div class="col mr-2">
-                                <div class="text-xs font-weight-bold text-info text-uppercase mb-1">
-                                    Ứng viên mới (tháng này)
-                                </div>
-                                <div class="h5 mb-0 font-weight-bold text-gray-800">89</div>
+                        <div class="d-flex justify-content-between">
+                            <div>
+                                <h6 class="card-title">Đang phỏng vấn</h6>
+                                <h3 class="mb-0">89</h3>
                             </div>
-                            <div class="col-auto">
-                                <i class="fas fa-user-plus fa-2x text-gray-300"></i>
+                            <div class="align-self-center">
+                                <i class="fas fa-calendar-check fa-2x opacity-75"></i>
                             </div>
                         </div>
                     </div>
                 </div>
             </div>
-
-            <div class="col-xl-3 col-md-6 mb-4">
-                <div class="card border-left-warning shadow h-100 py-2">
+            
+            <div class="col-md-3 mb-3">
+                <div class="card bg-info text-white h-100">
                     <div class="card-body">
-                        <div class="row no-gutters align-items-center">
-                            <div class="col mr-2">
-                                <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">
-                                    Tỷ lệ thành công
-                                </div>
-                                <div class="h5 mb-0 font-weight-bold text-gray-800">78%</div>
+                        <div class="d-flex justify-content-between">
+                            <div>
+                                <h6 class="card-title">Đã tuyển</h6>
+                                <h3 class="mb-0">156</h3>
                             </div>
-                            <div class="col-auto">
-                                <i class="fas fa-chart-line fa-2x text-gray-300"></i>
+                            <div class="align-self-center">
+                                <i class="fas fa-user-check fa-2x opacity-75"></i>
                             </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Charts Row -->
-        <div class="row">
-            <!-- Application Trends Chart -->
-            <div class="col-xl-8 col-lg-7">
-                <div class="card shadow mb-4">
-                    <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
-                        <h6 class="m-0 font-weight-bold text-primary">Xu hướng ứng tuyển</h6>
-                        <div class="dropdown no-arrow">
-                            <a class="dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
-                                <i class="fas fa-ellipsis-v fa-sm fa-fw text-gray-400"></i>
-                            </a>
-                            <div class="dropdown-menu dropdown-menu-right shadow">
-                                <a class="dropdown-item" href="#">Tháng này</a>
-                                <a class="dropdown-item" href="#">3 tháng gần đây</a>
-                                <a class="dropdown-item" href="#">6 tháng gần đây</a>
-                                <a class="dropdown-item" href="#">Năm nay</a>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="card-body">
-                        <div class="chart-area">
-                            <canvas id="applicationTrendsChart"></canvas>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Department Distribution -->
-            <div class="col-xl-4 col-lg-5">
-                <div class="card shadow mb-4">
-                    <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
-                        <h6 class="m-0 font-weight-bold text-primary">Phân bố theo phòng ban</h6>
-                    </div>
-                    <div class="card-body">
-                        <div class="chart-pie pt-4 pb-2">
-                            <canvas id="departmentChart"></canvas>
-                        </div>
-                        <div class="mt-4 text-center small">
-                            <span class="mr-2">
-                                <i class="fas fa-circle text-primary"></i> IT
-                            </span>
-                            <span class="mr-2">
-                                <i class="fas fa-circle text-success"></i> HR
-                            </span>
-                            <span class="mr-2">
-                                <i class="fas fa-circle text-info"></i> Marketing
-                            </span>
                         </div>
                     </div>
                 </div>
@@ -218,77 +149,64 @@
 
         <!-- Recent Activities -->
         <div class="row">
-            <div class="col-lg-6">
-                <div class="card shadow mb-4">
-                    <div class="card-header py-3">
-                        <h6 class="m-0 font-weight-bold text-primary">Hoạt động gần đây</h6>
-                    </div>
-                    <div class="card-body">
-                        <div class="timeline">
-                            <div class="timeline-item">
-                                <div class="timeline-marker bg-primary"></div>
-                                <div class="timeline-content">
-                                    <h6 class="timeline-title">Ứng viên mới</h6>
-                                    <p class="timeline-text">Nguyễn Văn A đã ứng tuyển vị trí Java Developer</p>
-                                    <small class="text-muted">2 giờ trước</small>
-                                </div>
-                            </div>
-                            <div class="timeline-item">
-                                <div class="timeline-marker bg-success"></div>
-                                <div class="timeline-content">
-                                    <h6 class="timeline-title">Phỏng vấn thành công</h6>
-                                    <p class="timeline-text">Trần Thị B đã vượt qua vòng phỏng vấn kỹ thuật</p>
-                                    <small class="text-muted">4 giờ trước</small>
-                                </div>
-                            </div>
-                            <div class="timeline-item">
-                                <div class="timeline-marker bg-info"></div>
-                                <div class="timeline-content">
-                                    <h6 class="timeline-title">Vị trí mới</h6>
-                                    <p class="timeline-text">Đăng tuyển vị trí Frontend Developer</p>
-                                    <small class="text-muted">1 ngày trước</small>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <div class="col-lg-6">
-                <div class="card shadow mb-4">
-                    <div class="card-header py-3">
-                        <h6 class="m-0 font-weight-bold text-primary">Vị trí hot</h6>
+            <div class="col-md-8 mb-4">
+                <div class="card h-100">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0">
+                            <i class="fas fa-chart-line me-2"></i>
+                            Hoạt động gần đây
+                        </h5>
                     </div>
                     <div class="card-body">
                         <div class="list-group list-group-flush">
                             <div class="list-group-item d-flex justify-content-between align-items-center">
                                 <div>
-                                    <h6 class="mb-1">Java Developer</h6>
-                                    <small class="text-muted">IT Department</small>
+                                    <h6 class="mb-1">Ứng viên mới: Nguyễn Văn A</h6>
+                                    <small class="text-muted">Vị trí: Senior Developer</small>
                                 </div>
-                                <span class="badge bg-primary rounded-pill">23 ứng viên</span>
+                                <small class="text-muted">2 giờ trước</small>
                             </div>
                             <div class="list-group-item d-flex justify-content-between align-items-center">
                                 <div>
-                                    <h6 class="mb-1">React Developer</h6>
-                                    <small class="text-muted">IT Department</small>
+                                    <h6 class="mb-1">Phỏng vấn hoàn thành: Trần Thị B</h6>
+                                    <small class="text-muted">Vị trí: Business Analyst</small>
                                 </div>
-                                <span class="badge bg-success rounded-pill">18 ứng viên</span>
+                                <small class="text-muted">4 giờ trước</small>
                             </div>
                             <div class="list-group-item d-flex justify-content-between align-items-center">
                                 <div>
-                                    <h6 class="mb-1">HR Specialist</h6>
-                                    <small class="text-muted">HR Department</small>
+                                    <h6 class="mb-1">Vị trí mới: Data Scientist</h6>
+                                    <small class="text-muted">Phòng: IT Department</small>
                                 </div>
-                                <span class="badge bg-info rounded-pill">15 ứng viên</span>
+                                <small class="text-muted">1 ngày trước</small>
                             </div>
-                            <div class="list-group-item d-flex justify-content-between align-items-center">
-                                <div>
-                                    <h6 class="mb-1">Marketing Manager</h6>
-                                    <small class="text-muted">Marketing Department</small>
-                                </div>
-                                <span class="badge bg-warning rounded-pill">12 ứng viên</span>
-                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-4 mb-4">
+                <div class="card h-100">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0">
+                            <i class="fas fa-tasks me-2"></i>
+                            Nhiệm vụ
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="d-grid gap-2">
+                            <button class="btn btn-outline-primary btn-sm">
+                                <i class="fas fa-plus me-2"></i>
+                                Thêm ứng viên mới
+                            </button>
+                            <button class="btn btn-outline-success btn-sm">
+                                <i class="fas fa-calendar-plus me-2"></i>
+                                Lên lịch phỏng vấn
+                            </button>
+                            <button class="btn btn-outline-info btn-sm">
+                                <i class="fas fa-file-export me-2"></i>
+                                Xuất báo cáo
+                            </button>
                         </div>
                     </div>
                 </div>
@@ -307,6 +225,5 @@
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <!-- Custom JS -->
     <script th:src="@{/js/app.js}"></script>
-    <script th:src="@{/js/dashboard.js}"></script>
 </body>
 </html>

@@ -7,12 +7,42 @@
 }
 
 .login-container {
-    background: white;
-    border-radius: 15px;
+    background: rgba(255, 255, 255, 0.95);
+    border-radius: 20px;
     box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
     padding: 2rem;
     width: 100%;
     max-width: 400px;
+    backdrop-filter: blur(10px);
+}
+
+.company-logo {
+    width: 80px;
+    height: 80px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 1rem;
+    color: white;
+    font-size: 2rem;
+}
+
+.input-group-text {
+    background: transparent;
+    border: 2px solid #e9ecef;
+    border-right: none;
+    border-radius: 10px 0 0 10px;
+}
+
+.form-floating .form-control {
+    border-left: none;
+    border-radius: 0 10px 10px 0;
+}
+
+.form-floating:focus-within .input-group-text {
+    border-color: #667eea;
 }
 
 .login-icon {
@@ -28,15 +58,25 @@
 }
 
 .login-form .form-control {
-    border-radius: 10px;
+    height: 52px;
+    border-radius: 12px;
     border: 2px solid #e9ecef;
-    padding: 0.75rem 1rem;
-    transition: all 0.3s ease;
+    padding: 0.75rem 1rem 0.75rem 2.75rem;
+    transition: all 0.2s ease;
 }
 
 .login-form .form-control:focus {
     border-color: #667eea;
-    box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+    box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.2);
+}
+
+.login-form .input-icon {
+    position: absolute;
+    left: 16px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #7c8db0;
+    font-size: 0.95rem;
 }
 
 .login-form .btn-primary {

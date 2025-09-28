@@ -6,7 +6,7 @@ import com.concentrix.hiringdata.dto.response.LoginResponse;
 import com.concentrix.hiringdata.dto.response.RefreshResponse;
 import com.concentrix.hiringdata.exception.CustomException;
 import com.concentrix.hiringdata.exception.ErrorCode;
-import com.concentrix.hiringdata.model.Account;
+import com.concentrix.hiringdata.entity.Account;
 import com.concentrix.hiringdata.repository.AccountRepository;
 import com.concentrix.hiringdata.service.AuthenticationService;
 import com.nimbusds.jose.*;
@@ -96,7 +96,6 @@ public class AuthenticationServiceImpl implements AuthenticationService {
             String jit = signedJWT.getJWTClaimsSet().getJWTID();
             Date expiryTime = signedJWT.getJWTClaimsSet().getExpirationTime();
 
-
             log.info("[AUTHENTICATION SERVICE] Logout successful for user: {}",
                     signedJWT.getJWTClaimsSet().getSubject());
             clearRefreshTokenFromCookie(response);
@@ -124,8 +123,8 @@ public class AuthenticationServiceImpl implements AuthenticationService {
 
             verifyToken(refreshToken, false);
 
-            String username = signedJWT.getJWTClaimsSet().getSubject();
-            Account user = accountRepository.findById(username)
+            String accountId = signedJWT.getJWTClaimsSet().getSubject();
+            Account user = accountRepository.findById(Long.valueOf(accountId))
                     .orElseThrow(() -> new CustomException(ErrorCode.UNAUTHENTICATED));
 
             String newAccessToken = generateAccessToken(user);
@@ -133,7 +132,7 @@ public class AuthenticationServiceImpl implements AuthenticationService {
 
             setRefreshTokenInHttpOnlyCookie(newRefreshToken, response);
 
-            log.info("[AUTHENTICATION SERVICE] Token refreshed successfully for user: {}", username);
+            log.info("[AUTHENTICATION SERVICE] Token refreshed successfully for user: {}", accountId);
             return RefreshResponse.builder().accessToken(newAccessToken).build();
         } catch (CustomException e) {
             log.error("[AUTHENTICATION SERVICE] Failed to refresh token: {}", e.getMessage(), e);
@@ -144,7 +143,7 @@ public class AuthenticationServiceImpl implements AuthenticationService {
     @Override
     public void changePassword(ChangePasswordRequest request) {
         String EID = SecurityContextHolder.getContext().getAuthentication().getName();
-        Account  account = accountRepository.findById(EID)
+        Account  account = accountRepository.findById(Long.valueOf(EID))
                 .orElseThrow(() -> new CustomException(ErrorCode.ACCOUNT_NOT_FOUND, EID));
 
         if(!request.getNewPassword().equals(request.getConfirmPassword()))
@@ -173,7 +172,7 @@ public class AuthenticationServiceImpl implements AuthenticationService {
         try {
             JWSObject jwsObject = createJWS(user, VALID_DURATION);
 
-            log.info("[AUTHENTICATION SERVICE][TOKEN] Refresh token generated for user: {}", user.getEid());
+            log.info("[AUTHENTICATION SERVICE][TOKEN] Refresh token generated for user: {}", user.getAccountId());
 
             return jwsObject.serialize();
         } catch (JOSEException e) {
@@ -188,12 +187,12 @@ public class AuthenticationServiceImpl implements AuthenticationService {
         Date expiryTime = new Date(Instant.now().plus(validDuration, ChronoUnit.SECONDS).toEpochMilli());
 
         JWTClaimsSet claimsSet = new JWTClaimsSet.Builder()
-                .subject(user.getEid())
+                .subject(String.valueOf(user.getAccountId()))
                 .issuer(ISSUER)
                 .issueTime(new Date())
                 .expirationTime(expiryTime)
                 .jwtID(tokenId)
-                .claim("role", "ROLE_" + user.getRole()) // Lưu role duy nhất, đúng chuẩn
+                .claim("role", user.getRole()) // Lưu role duy nhất, đúng chuẩn
                 .build();
 
         JWSObject jwsObject = new JWSObject(header, new Payload(claimsSet.toJSONObject()));
