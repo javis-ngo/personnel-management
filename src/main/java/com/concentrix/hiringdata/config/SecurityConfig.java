@@ -27,6 +27,7 @@ public class SecurityConfig {
 
     private static final String[] PUBLIC_ENDPOINTS = {
             "/",
+            "/api/v1/**",
             "/web/login",
             "/web/",
             "/auth/**",
@@ -68,7 +69,8 @@ public class SecurityConfig {
                 .jwt(jwtConfigurer -> jwtConfigurer
                         .decoder(customJwtDecoder)
                         .jwtAuthenticationConverter(jwtAuthenticationConverter()))
-                .authenticationEntryPoint(new JwtAuthenticationEntryPoint()))
+//                .authenticationEntryPoint(new JwtAuthenticationEntryPoint())
+                )
                 .csrf(AbstractHttpConfigurer::disable);
 
         httpSecurity.addFilterBefore(jwtTokenCookieFilter(), UsernamePasswordAuthenticationFilter.class);

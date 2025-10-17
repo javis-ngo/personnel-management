@@ -1,11 +1,13 @@
 package com.concentrix.hiringdata.entity;
 
+import com.concentrix.hiringdata.dto.request.HrSubmissionRequest;
 import jakarta.persistence.*;
 import lombok.*;
 import lombok.experimental.FieldDefaults;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.UUID;
 
 @Entity
 @Getter
@@ -20,9 +22,11 @@ public class HrSubmission {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     Long id;
     String workdayId;
+
     @OneToOne(cascade = CascadeType.ALL)
     @JoinColumn(name = "employee_id", referencedColumnName = "employee_id")
     WorkdayData workday;
+
     LocalDate hireDate;
     String gender;
     LocalDate dob;
@@ -76,5 +80,32 @@ public class HrSubmission {
     @PreUpdate
     private void preUpdate() {
         this.updatedAt = LocalDateTime.now();
+    }
+
+    public static HrSubmission toHrSubmission(HrSubmissionRequest hrSubmissionRequest) {
+        return HrSubmission.builder()
+                .workdayId(UUID.randomUUID().toString())
+                .hireDate(hrSubmissionRequest.getHireDate())
+                .gender(hrSubmissionRequest.getGender())
+                .dob(hrSubmissionRequest.getDob())
+                .maritalStatus(hrSubmissionRequest.getMaritalStatus())
+                .phoneType(hrSubmissionRequest.getPhoneType())
+                .phoneNumber(hrSubmissionRequest.getPhoneNumber())
+                .emailType(hrSubmissionRequest.getEmailType())
+                .homeEmailAddress(hrSubmissionRequest.getHomeEmailAddress())
+                .reason(hrSubmissionRequest.getReason())
+                .employeeType(hrSubmissionRequest.getEmployeeType())
+                .jobProfile(hrSubmissionRequest.getJobProfile())
+                .timeType(hrSubmissionRequest.getTimeType())
+                .location(hrSubmissionRequest.getLocation())
+                .payRateType(hrSubmissionRequest.getPayRateType())
+                .legalEntity(hrSubmissionRequest.getLegislationCode())
+                .careerLevel(hrSubmissionRequest.getCareerLevel())
+                .legislationCode(hrSubmissionRequest.getLegislationCode())
+                .complexityAllowance(hrSubmissionRequest.getComplexityAllowance())
+                .kpiIncentive(hrSubmissionRequest.getKpiIncentive())
+                .recruiterName(hrSubmissionRequest.getRecruiterName())
+                .requisitionNo(hrSubmissionRequest.getRequisitionNo())
+                .build();
     }
 }

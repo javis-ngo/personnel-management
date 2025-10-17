@@ -4,7 +4,7 @@ import com.concentrix.hiringdata.dto.common.ApiResponse;
 import com.concentrix.hiringdata.dto.request.ChangePasswordRequest;
 import com.concentrix.hiringdata.dto.request.LoginRequest;
 import com.concentrix.hiringdata.dto.response.LoginResponse;
-import com.concentrix.hiringdata.service.AuthenticationService;
+import com.concentrix.hiringdata.service.IAuthenticationService;
 import com.nimbusds.jose.JOSEException;
 import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
@@ -28,14 +28,14 @@ import java.text.ParseException;
 @Slf4j
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class AuthenticationController {
-    AuthenticationService authenticationService;
+    IAuthenticationService IAuthenticationService;
 
     @PostMapping("/login")
     public ResponseEntity<ApiResponse<LoginResponse>> login(
             @Valid @RequestBody LoginRequest loginRequest,
             HttpServletResponse httpServletResponse) {
 
-        LoginResponse loginResponse = authenticationService.login(loginRequest, httpServletResponse);
+        LoginResponse loginResponse = IAuthenticationService.login(loginRequest, httpServletResponse);
         // Set token vào cookie
         String token = loginResponse.getToken();
         if (token != null) {
@@ -62,7 +62,7 @@ public class AuthenticationController {
     public ResponseEntity<ApiResponse<Void>> logout(HttpServletResponse httpServletResponse,
                                                     HttpServletRequest httpServletRequest)
             throws ParseException, JOSEException {
-        authenticationService.logout(httpServletRequest, httpServletResponse);
+        IAuthenticationService.logout(httpServletRequest, httpServletResponse);
         ApiResponse<Void> response = ApiResponse.<Void>builder()
                 .message("Logout successful")
                 .build();
@@ -73,7 +73,7 @@ public class AuthenticationController {
     public ResponseEntity<ApiResponse<Void>> changePassword(
             @Valid @RequestBody ChangePasswordRequest changePasswordRequest,
             HttpServletRequest httpServletRequest) {
-        authenticationService.changePassword(changePasswordRequest);
+        IAuthenticationService.changePassword(changePasswordRequest);
         ApiResponse<Void> response = ApiResponse.<Void>builder()
                 .message("Change password successful")
                 .build();

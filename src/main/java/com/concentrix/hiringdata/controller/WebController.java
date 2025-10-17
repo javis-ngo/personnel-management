@@ -1,7 +1,7 @@
 package com.concentrix.hiringdata.controller;
 
 import com.concentrix.hiringdata.dto.request.LoginRequest;
-import com.concentrix.hiringdata.service.AuthenticationService;
+import com.concentrix.hiringdata.service.IAuthenticationService;
 import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -30,7 +30,7 @@ import java.util.stream.Collectors;
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class WebController {
 
-    AuthenticationService authenticationService;
+    IAuthenticationService IAuthenticationService;
 
     @GetMapping({"/", "/login"})
     public String loginPage(Model model, @RequestParam(required = false) String error) {
@@ -52,7 +52,7 @@ public class WebController {
     @PostMapping("/login")
     public String login(LoginRequest loginRequest, HttpServletResponse response, Model model) {
         try {
-            var loginResponse = authenticationService.login(loginRequest, response);
+            var loginResponse = IAuthenticationService.login(loginRequest, response);
             
             String token = loginResponse.getToken();
             if (token != null) {
@@ -120,7 +120,7 @@ public class WebController {
     @GetMapping("/logout")
     public String logout(HttpServletRequest request, HttpServletResponse response) {
         try {
-            authenticationService.logout(request, response);
+            IAuthenticationService.logout(request, response);
         } catch (Exception e) {
             log.error("Logout failed", e);
         }

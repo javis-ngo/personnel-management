@@ -10,7 +10,7 @@ import jakarta.servlet.http.HttpServletResponse;
 
 import java.text.ParseException;
 
-public interface AuthenticationService {
+public interface IAuthenticationService {
 
     LoginResponse login(LoginRequest request, HttpServletResponse httpServletResponse);
 

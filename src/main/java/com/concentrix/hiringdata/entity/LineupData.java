@@ -29,6 +29,7 @@ public class LineupData {
     LocalDate dob;
     String permanentAddress;
     String educationLevel;
+    @Column(columnDefinition = "TEXT")
     String workExperience;
     String recruitmentSource; // Nguồn ứng tuyển
     String attachedCv; // CV đính kèm (Không bắt buộc)

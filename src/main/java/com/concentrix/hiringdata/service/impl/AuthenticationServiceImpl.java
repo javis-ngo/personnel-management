@@ -8,7 +8,7 @@ import com.concentrix.hiringdata.exception.CustomException;
 import com.concentrix.hiringdata.exception.ErrorCode;
 import com.concentrix.hiringdata.entity.Account;
 import com.concentrix.hiringdata.repository.AccountRepository;
-import com.concentrix.hiringdata.service.AuthenticationService;
+import com.concentrix.hiringdata.service.IAuthenticationService;
 import com.nimbusds.jose.*;
 import com.nimbusds.jose.crypto.MACSigner;
 import com.nimbusds.jose.crypto.MACVerifier;
@@ -38,7 +38,7 @@ import java.util.UUID;
 @Service
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
-public class AuthenticationServiceImpl implements AuthenticationService {
+public class AuthenticationServiceImpl implements IAuthenticationService {
 
     AccountRepository accountRepository;
     PasswordEncoder passwordEncoder;
